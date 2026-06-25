@@ -1,0 +1,34 @@
+# Python bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+
+# IDE/editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Credenciales y datos sensibles
+sudoku2026smtp.json
+
+# Datos de usuarios (información personal)
+usuarios.json
+
+# Archivos de estado en tiempo de ejecución
+sudoku2026juegoactual.json
+sudoku2026historial.json
+sudoku2026configuración.json
