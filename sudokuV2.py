@@ -25,9 +25,11 @@ from email.mime.multipart import MIMEMultipart
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
 
-# ── CLASES: Partida, NodoABB, ABB ────────────────────────────────────────────
+# CLASES: Partida, NodoABB, ABB 
 
 class Partida:
+    #Representa una partida completada, con jugador, tiempo, fecha y dificultad.
+
     def __init__(self, jugador, tiempo, fecha_hora, dificultad):
         self.jugador   = jugador
         self.tiempo    = tiempo       # entero: segundos jugados
@@ -35,6 +37,7 @@ class Partida:
         self.dificultad = dificultad
 
     def get_partida(self):
+       #Retorna una cadena formateada: 'jugador | H:MM:SS | DD-MM-YYYY HH:MM:SS'.
         h = self.tiempo // 3600
         m = (self.tiempo % 3600) // 60
         s = self.tiempo % 60
@@ -47,6 +50,8 @@ class Partida:
 
 
 class NodoABB:
+    #Nodo del árbol binario de búsqueda; almacena una Partida y punteros a hijos.
+
     def __init__(self, partida):
         self.partida    = partida   # objeto Partida
         self.izquierdo  = None
@@ -54,11 +59,13 @@ class NodoABB:
 
 
 class ABB:
+    #Árbol Binario de Búsqueda ordenado por tiempo de partida (menor = izquierda).
+
     def __init__(self):
         self.raiz = None
 
     def insertar_nodo(self, partida):
-        """Inserta un objeto Partida en el árbol (recursivo). Ordena por tiempo."""
+        #Inserta un objeto Partida en el árbol (recursivo). Ordena por tiempo.
         def _insertar(nodo, partida):
             if nodo is None:
                 return NodoABB(partida)
@@ -70,7 +77,7 @@ class ABB:
         self.raiz = _insertar(self.raiz, partida)
 
     def recorrer_arbol(self):
-        """Recorrido en-orden (recursivo). Retorna lista de strings via get_partida()."""
+        #Recorrido en-orden (recursivo). Retorna lista de strings via get_partida().
         resultado = []
         def _recorrer(nodo):
             if nodo is None:
@@ -82,7 +89,7 @@ class ABB:
         return resultado
 
     def obtener_partidas_ordenadas(self):
-        """Recorrido en-orden (recursivo). Retorna lista de objetos Partida."""
+        #Recorrido en-orden (recursivo). Retorna lista de objetos Partida.
         resultado = []
         def _recorrer(nodo):
             if nodo is None:
@@ -148,6 +155,7 @@ abb_dificil     = ABB()
 
 def crear_boton(parent, texto, bg, fg="white", ancho=12, alto=2, comando=None,
                 relieve="flat", borde=2, fuente=("Arial", 9, "bold")):
+    #Crea un botón como Frame+Label clicable; retorna (frame, label).#
     frame = tk.Frame(parent, bg=bg, relief=relieve, bd=borde, cursor="hand2")
     lbl = tk.Label(frame, text=texto, bg=bg, fg=fg, font=fuente,
                    width=ancho, height=alto, justify="center")
@@ -161,6 +169,7 @@ def crear_boton(parent, texto, bg, fg="white", ancho=12, alto=2, comando=None,
 # MAPEO NÚMEROS ↔ LETRAS
 
 def mapear_valor_a_texto(valor):
+    #Convierte un entero 1-9 al símbolo visual según el modo de elementos activo.
     if valor == 0:
         return ""
     modo = configuracion.get("elementos")
@@ -173,6 +182,7 @@ def mapear_valor_a_texto(valor):
     return str(valor)
 
 def mapear_texto_a_valor(texto):
+    #Convierte un símbolo visual al entero 1-9 equivalente; retorna 0 si vacío.
     if not texto:
         return 0
     modo = configuracion.get("elementos")
@@ -189,18 +199,21 @@ def mapear_texto_a_valor(texto):
 # VALIDACIÓN DE JUGADAS
 
 def validar_fila(fila, columna, numero):
+    #Retorna True si 'numero' no aparece ya en la misma fila.
     for c in range(9):
         if c != columna and tablero_actual[fila][c] == numero:
             return False
     return True
 
 def validar_columna(fila, columna, numero):
+    #Retorna True si 'numero' no aparece ya en la misma columna.
     for f in range(9):
         if f != fila and tablero_actual[f][columna] == numero:
             return False
     return True
 
 def validar_cuadro(fila, columna, numero):
+    #Retorna True si 'numero' no aparece ya en la subcuadrícula 3x3 correspondiente.
     inicio_f = (fila // 3) * 3
     inicio_c = (columna // 3) * 3
     for f in range(inicio_f, inicio_f + 3):
@@ -210,6 +223,7 @@ def validar_cuadro(fila, columna, numero):
     return True
 
 def comprobar_victoria():
+    #Retorna True si el tablero está completo y todas las filas, columnas y cuadros son válidos.
     for f in range(9):
         for c in range(9):
             if tablero_actual[f][c] == 0:
@@ -241,6 +255,7 @@ def comprobar_victoria():
 # INTERFAZ DEL TABLERO
 
 def actualizar_interfaz_tablero():
+    #Sincroniza el texto y color de cada botón del tablero con tablero_actual.
     for f in range(9):
         for c in range(9):
             valor = tablero_actual[f][c]
@@ -259,6 +274,7 @@ HISTORIAL_MAX = 50
 
 
 def _es_valido_gen(tablero, fila, col, num):
+    #Verifica si 'num' puede colocarse en (fila, col) sin violar las reglas del Sudoku.
     if num in tablero[fila]:
         return False
     for i in range(9):
@@ -274,7 +290,7 @@ def _es_valido_gen(tablero, fila, col, num):
 
 
 def _generar_solucion():
-    """Rellena un tablero 9x9 completamente con backtracking aleatorio."""
+    #Rellena un tablero 9x9 completamente con backtracking aleatorio.
     tablero = [[0] * 9 for _ in range(9)]
 
     def llenar(pos):
@@ -296,7 +312,7 @@ def _generar_solucion():
 
 
 def _contar_soluciones(tablero, max_sol=2):
-    """Cuenta soluciones del tablero; se detiene al llegar a max_sol."""
+    #Cuenta soluciones del tablero; se detiene al llegar a max_sol.
     count = [0]
 
     def resolver():
@@ -320,7 +336,7 @@ def _contar_soluciones(tablero, max_sol=2):
 
 
 def _crear_puzzle(solucion, celdas_a_eliminar):
-    """Quita celdas de la solución completa garantizando solución única."""
+    #Quita celdas de la solución completa garantizando solución única.
     puzzle = [fila[:] for fila in solucion]
     posiciones = list(range(81))
     random.shuffle(posiciones)
@@ -340,11 +356,13 @@ def _crear_puzzle(solucion, celdas_a_eliminar):
 
 
 def _hash_puzzle(puzzle):
+    #Genera un MD5 del tablero para detectar puzzles repetidos en el historial.
     cadena = "".join(str(puzzle[i][j]) for i in range(9) for j in range(9))
     return hashlib.md5(cadena.encode()).hexdigest()
 
 
 def _cargar_historial():
+    #Carga el historial de hashes de puzzles generados; retorna dict vacío si no existe.
     try:
         with open(ARCHIVO_HISTORIAL, "r", encoding="utf-8") as f:
             return json.load(f)
@@ -353,6 +371,7 @@ def _cargar_historial():
 
 
 def _guardar_historial(historial):
+    #Persiste el dict de historial de hashes en ARCHIVO_HISTORIAL.
     try:
         with open(ARCHIVO_HISTORIAL, "w", encoding="utf-8") as f:
             json.dump(historial, f, ensure_ascii=False)
@@ -361,6 +380,7 @@ def _guardar_historial(historial):
 
 
 def _registrar_partida(nivel, h):
+    #Agrega el hash 'h' al historial del nivel dado, manteniendo máximo HISTORIAL_MAX entradas.
     historial = _cargar_historial()
     if nivel not in historial:
         historial[nivel] = []
@@ -372,6 +392,7 @@ def _registrar_partida(nivel, h):
 
 
 def generar_nueva_partida(nivel):
+    #Genera un puzzle nuevo con solución única para el nivel dado y lo carga en la interfaz.
     global tablero_actual, casillas_fijas, pila_deshacer, pila_rehacer
 
     pila_deshacer.clear()
@@ -416,6 +437,7 @@ def generar_nueva_partida(nivel):
 # DESHACER / REHACER
 
 def deshacer_jugada():
+    #Revierte la última jugada del usuario usando pila_deshacer; mueve la entrada a pila_rehacer.
     if not juego_iniciado:
         messagebox.showwarning("Atención", "NO SE HA INICIADO EL JUEGO")
         return
@@ -429,6 +451,7 @@ def deshacer_jugada():
         messagebox.showinfo("Deshacer", "NO HAY JUGADAS PARA DESHACER")
 
 def rehacer_jugada():
+    #Reaplicar la última jugada deshecha usando pila_rehacer; mueve la entrada a pila_deshacer.
     if not juego_iniciado:
         messagebox.showwarning("Atención", "NO SE HA INICIADO EL JUEGO")
         return
@@ -446,6 +469,7 @@ def rehacer_jugada():
 # CRONÓMETRO / TIMER
 
 def actualizar_interfaz_reloj():
+    #Recalcula horas/minutos/segundos desde tiempo_segundos y actualiza los labels del reloj.
     horas = tiempo_segundos // 3600
     minutos = (tiempo_segundos % 3600) // 60
     segundos = tiempo_segundos % 60
@@ -454,6 +478,7 @@ def actualizar_interfaz_reloj():
     lbl_segundos.config(text=f"{segundos:02d}")
 
 def mostrar_ocultar_reloj():
+    #Muestra u oculta el frame del reloj según la configuración; actualiza el título (Cronómetro/Timer).
     tipo = configuracion.get("reloj", "Cronómetro")
     frame_cronometro.pack_forget()
     frame_nivel_row.pack_forget()
@@ -467,6 +492,7 @@ def mostrar_ocultar_reloj():
     frame_cronometro.update_idletasks()
 
 def actualizar_reloj():
+    #Tick del reloj (llamado cada 1 s): incrementa cronómetro o decrementa timer; dispara fin si llega a cero.
     global tiempo_segundos, timer_corriendo
     if not timer_corriendo or ventana_juego is None:
         return
@@ -494,7 +520,7 @@ def actualizar_reloj():
         ventana_juego.after(1000, actualizar_reloj)
 
 def _tiempo_timer_multinivel():
-    """Devuelve (h, m, s) del timer configurado para el nivel multinivel actual."""
+    #Devuelve (h, m, s) del timer configurado para el nivel multinivel actual.
     nivel = nivel_multinivel_actual
     if nivel == "Fácil":
         return (configuracion.get("timer_facil_horas", 0),
@@ -509,6 +535,7 @@ def _tiempo_timer_multinivel():
             configuracion.get("timer_dificil_segundos", 0))
 
 def iniciar_cronometro():
+    #Inicializa tiempo_segundos (0 para cronómetro, valor configurado para timer) y arranca el tick.
     global tiempo_segundos, timer_corriendo, duracion_timer_inicial
     if configuracion["reloj"] == "Timer":
         if modo_multinivel:
@@ -527,12 +554,14 @@ def iniciar_cronometro():
     actualizar_reloj()
 
 def iniciar_cronometro_cargado():
+    #Reanuda el reloj de una partida cargada sin resetear tiempo_segundos.
     global timer_corriendo
     timer_corriendo = True
     actualizar_interfaz_reloj()
     actualizar_reloj()
 
 def detener_reloj():
+    #Pausa el reloj poniendo timer_corriendo en False; actualizar_reloj deja de reprogramarse.
     global timer_corriendo
     timer_corriendo = False
 
@@ -540,6 +569,7 @@ def detener_reloj():
 # MANEJO DE ARCHIVOS
 
 def guardar_config_en_archivo():
+    #Escribe el dict 'configuracion' en sudoku2026configuración.json.
     try:
         with open("sudoku2026configuración.json", "w", encoding="utf-8") as archivo:
             json.dump(configuracion, archivo, indent=4, ensure_ascii=False)
@@ -547,10 +577,12 @@ def guardar_config_en_archivo():
         messagebox.showerror("Error", f"No se pudo guardar la configuración.\n{e}")
 
 def guardar_configuracion():
+    #Guarda la configuración en disco y notifica al usuario con un messagebox.#
     guardar_config_en_archivo()
     messagebox.showinfo("Configuración", "Configuración guardada correctamente.")
 
 def cargar_configuracion():
+    #Lee sudoku2026configuración.json al arrancar; si no existe, crea el archivo con los valores por defecto.
     global configuracion
     try:
         with open("sudoku2026configuración.json", "r", encoding="utf-8") as archivo:
@@ -560,6 +592,7 @@ def cargar_configuracion():
 
 # El nombre del jugador se toma de usuario_activo, no de un campo de texto
 def guardar_juego():
+    #Serializa el estado completo de la partida activa en sudoku2026juegoactual.json, indexado por jugador y dificultad.
     if not juego_iniciado:
         messagebox.showwarning("Atención", "No hay un juego activo para guardar.")
         return
@@ -598,6 +631,7 @@ def guardar_juego():
         messagebox.showerror("Error", f"Hubo un problema al guardar: {e}")
 
 def cargar_juego():
+    #Restaura una partida guardada para el jugador y dificultad actuales; solo disponible antes de iniciar.
     global tiempo_segundos, timer_corriendo, tablero_actual, casillas_fijas
     global pila_deshacer, pila_rehacer, juego_cargado, duracion_timer_inicial
     global modo_multinivel, nivel_multinivel_actual
@@ -649,7 +683,7 @@ def cargar_juego():
         "Partida cargada con éxito. Presiona INICIAR JUEGO para continuar jugando.")
 
 def guardar_bitacoras_pkl():
-    """Serializa los tres ABB al archivo binario."""
+    #Serializa los tres ABB al archivo binario.#
     try:
         with open(ARCHIVO_BITACORA, "wb") as f:
             pickle.dump((abb_facil, abb_intermedio, abb_dificil), f)
@@ -657,7 +691,7 @@ def guardar_bitacoras_pkl():
         print(f"Error al guardar bitácora: {e}")
 
 def cargar_bitacoras_pkl():
-    """Deserializa los tres ABB desde el archivo binario."""
+    #Deserializa los tres ABB desde el archivo binario.
     global abb_facil, abb_intermedio, abb_dificil
     try:
         with open(ARCHIVO_BITACORA, "rb") as f:
@@ -668,6 +702,7 @@ def cargar_bitacoras_pkl():
         print(f"Error al cargar bitácora: {e}")
 
 def guardar_bitacora():
+    #Crea un objeto Partida con el tiempo jugado e inserta en el ABB del nivel correspondiente.
     if configuracion["reloj"] == "No usar reloj":
         return
 
@@ -692,13 +727,14 @@ def guardar_bitacora():
 # GENERACIÓN DEL PDF TOP X
 
 def formatear_segundos(segundos):
+    #Convierte un total de segundos a la cadena 'H:MM:SS'.
     h = segundos // 3600
     m = (segundos % 3600) // 60
     s = segundos % 60
     return f"{h}:{m:02d}:{s:02d}"
 
 def obtener_datos_top_x():
-    """Retorna dict nivel → lista de objetos Partida ordenados por tiempo (ABB en-orden)."""
+    #Retorna dict nivel → lista de objetos Partida ordenados por tiempo (ABB en-orden).
     return {
         "Fácil":      abb_facil.obtener_partidas_ordenadas(),
         "Intermedio": abb_intermedio.obtener_partidas_ordenadas(),
@@ -706,6 +742,7 @@ def obtener_datos_top_x():
     }
 
 def generar_pdf_top_x():
+    #Genera sudoku2026top.pdf con el ranking Top X de cada nivel usando fpdf; retorna True si tuvo éxito.
     datos = obtener_datos_top_x()
     limite = configuracion.get("top_x", 3)
     if limite == 0:
@@ -761,6 +798,7 @@ def generar_pdf_top_x():
         return False
 
 def mostrar_top_x():
+    #Pausa el reloj, genera el PDF de ranking y lo reanuda al cerrar el messagebox.
     global timer_corriendo
     reloj_estaba_corriendo = timer_corriendo
     if reloj_estaba_corriendo:
@@ -780,6 +818,7 @@ def mostrar_top_x():
 # GESTIÓN DE USUARIOS
 
 def cargar_usuarios():
+    #Lee la lista de usuarios desde ARCHIVO_USUARIOS; retorna lista vacía si no existe.
     try:
         with open(ARCHIVO_USUARIOS, "r", encoding="utf-8") as f:
             return json.load(f)
@@ -787,6 +826,7 @@ def cargar_usuarios():
         return []
 
 def guardar_usuarios(usuarios):
+    #Persiste la lista de usuarios en ARCHIVO_USUARIOS como JSON con indentación.
     try:
         with open(ARCHIVO_USUARIOS, "w", encoding="utf-8") as f:
             json.dump(usuarios, f, indent=4, ensure_ascii=False)
@@ -794,6 +834,7 @@ def guardar_usuarios(usuarios):
         messagebox.showerror("Error", f"No se pudo guardar el archivo de usuarios.\n{e}")
 
 def buscar_por_correo(correo, usuarios):
+    #Busca un usuario por correo (sin distinción de mayúsculas); retorna el dict o None.
     correo_lower = correo.strip().lower()
     for u in usuarios:
         if u["correo"].lower() == correo_lower:
@@ -801,10 +842,12 @@ def buscar_por_correo(correo, usuarios):
     return None
 
 def validar_formato_correo(correo):
+    #Valida que el correo cumpla formato básico y no supere 100 caracteres.
     patron = r'^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$'
     return bool(re.match(patron, correo.strip())) and len(correo.strip()) <= 100
 
 def validar_nombre_usuario(nombre, usuarios, excluir_correo=None):
+    #Valida longitud, caracteres y unicidad del nombre; retorna (True, '') o (False, mensaje).
     nombre = nombre.strip()
     if len(nombre) < 2:
         return False, "El nombre debe tener al menos 2 caracteres."
@@ -820,12 +863,15 @@ def validar_nombre_usuario(nombre, usuarios, excluir_correo=None):
     return True, ""
 
 def generar_codigo():
+    #Genera un código de ingreso numérico de 6 dígitos como cadena.
     return str(random.randint(100000, 999999))
 
 def hashear_codigo(codigo):
+    #Retorna el SHA-256 del código para almacenarlo sin guardar el valor en claro.
     return hashlib.sha256(codigo.encode()).hexdigest()
 
 def enviar_codigo_por_correo(correo_destino, codigo):
+    #Envía el código por Gmail SMTP usando credenciales en sudoku2026smtp.json; retorna True si lo envió.
     try:
         with open("sudoku2026smtp.json", "r", encoding="utf-8") as f:
             smtp_cfg = json.load(f)
@@ -860,6 +906,7 @@ def enviar_codigo_por_correo(correo_destino, codigo):
 # VENTANA DE LOGIN
 
 def mostrar_ventana_login():
+    #Muestra el flujo de autenticación por fases: correo → (nuevo usuario) nombre → código de 6 dígitos.
     global usuario_activo
 
     login_win = tk.Toplevel(ventana)
@@ -887,7 +934,7 @@ def mostrar_ventana_login():
     # Estado del proceso de login
     estado = {"fase": "correo", "correo_validado": ""}
 
-    # --- Sección correo (siempre visible) ---
+    # Sección correo (siempre visible) 
     tk.Label(frame_body, text="Correo electrónico:",
              font=("Arial", 10, "bold"), bg="white", anchor="w").pack(fill="x", pady=(5, 2))
     entry_correo = tk.Entry(frame_body, font=("Arial", 11), width=36,
@@ -897,7 +944,7 @@ def mostrar_ventana_login():
                                font=("Arial", 9), anchor="w")
     lbl_err_correo.pack(fill="x")
 
-    # --- Sección nombre (solo para registro, oculta inicialmente) ---
+    # Sección nombre (solo para registro, oculta inicialmente)
     frame_nombre = tk.Frame(frame_body, bg="white")
     tk.Label(frame_nombre, text="Nombre de jugador:",
              font=("Arial", 10, "bold"), bg="white", anchor="w").pack(fill="x", pady=(8, 0))
@@ -911,7 +958,7 @@ def mostrar_ventana_login():
                                font=("Arial", 9), anchor="w")
     lbl_err_nombre.pack(fill="x")
 
-    # --- Sección código (oculta hasta tener correo validado) ---
+    # Sección código (oculta hasta tener correo validado) 
     frame_codigo = tk.Frame(frame_body, bg="white")
     tk.Label(frame_codigo, text="Código de ingreso (6 dígitos):",
              font=("Arial", 10, "bold"), bg="white", anchor="w").pack(fill="x", pady=(8, 0))
@@ -926,7 +973,7 @@ def mostrar_ventana_login():
                                font=("Arial", 9), anchor="w")
     lbl_err_codigo.pack(fill="x")
 
-    # --- Funciones de cada fase ---
+    # Funciones de cada fase 
 
     def _fase_correo():
         correo = entry_correo.get().strip()
@@ -1090,7 +1137,7 @@ _COLOR_ELEM_SEL      = "#A5D6A7"  # verde: elemento seleccionado
 _COLOR_ELEM_COMPLETO = "#BDBDBD"  # gris: elemento ya colocado 9 veces
 
 def actualizar_elementos_completos():
-    """Actualiza el color del panel de elementos según completado/seleccionado/disponible."""
+    #Actualiza el color del panel de elementos según completado/seleccionado/disponible.
     if not botones_elementos:
         return
     for i, v in enumerate(lista_elementos_actuales):
@@ -1111,6 +1158,7 @@ def seleccionar_elemento(valor):
     actualizar_elementos_completos()
 
 def casilla_presionada(fila, columna):
+    #Coloca el elemento seleccionado en la casilla si la jugada es válida; resalta conflictos en rojo.
     global elemento_seleccionado
 
     if not juego_iniciado:
@@ -1178,6 +1226,7 @@ def casilla_presionada(fila, columna):
 
 # El nombre del jugador viene del login, no de un campo de texto
 def iniciar_juego():
+    #Inicia o retoma una partida: genera el puzzle, registra la fecha de inicio y arranca el reloj.
     global timer_corriendo, tiempo_segundos, juego_iniciado, juego_cargado, fecha_inicio_partida
     global modo_multinivel, nivel_multinivel_actual
 
@@ -1239,6 +1288,7 @@ def iniciar_juego():
         iniciar_cronometro()
 
 def borrar_juego():
+    #Limpia todas las casillas no fijas del tablero y las pilas de deshacer/rehacer, previa confirmación.
     if not juego_iniciado:
         messagebox.showwarning("Atención", "NO SE HA INICIADO EL JUEGO")
         return
@@ -1253,6 +1303,7 @@ def borrar_juego():
     actualizar_interfaz_tablero()
 
 def terminar_juego():
+    #Pide confirmación al usuario y, si acepta, llama a terminar_juego_forzado.
     if not juego_iniciado:
         messagebox.showwarning("Atención", "NO SE HA INICIADO EL JUEGO")
         return
@@ -1261,6 +1312,7 @@ def terminar_juego():
     terminar_juego_forzado()
 
 def terminar_juego_victoria_automatica():
+    #Se llama cuando el jugador completa el tablero: guarda bitácora, muestra resultado y avanza nivel si es multinivel.
     global juego_iniciado, tiempo_segundos, modo_multinivel, nivel_multinivel_actual
     detener_reloj()
     juego_iniciado = False
@@ -1311,6 +1363,7 @@ def terminar_juego_victoria_automatica():
         terminar_juego_forzado()
 
 def terminar_juego_forzado():
+    #Resetea todo el estado del juego (reloj, tablero, pilas, modo multinivel) sin confirmación.
     global juego_iniciado, juego_cargado, timer_corriendo, tiempo_segundos
     global modo_multinivel, nivel_multinivel_actual
     timer_corriendo = False
@@ -1339,6 +1392,7 @@ def terminar_juego_forzado():
 # VENTANA DE CONFIGURACIÓN
 
 def ventana_configuracion():
+    #Abre la ventana modal de configuración (nivel, reloj, timer, elementos, top X); bloqueada durante el juego.
     if juego_iniciado:
         messagebox.showwarning("Atención",
             "No se puede cambiar la configuración durante una partida activa.")
@@ -1451,7 +1505,7 @@ def ventana_configuracion():
         widget.bind("<Button-1>", lambda _: frm_nivel.after(10, actualizar_timer_fields), add="+")
     actualizar_timer_fields()
 
-    # ── Elementos ────────────────────────────────────────────────────────────
+    # Elementos 
     tk.Label(frame_body, text="Elementos", font=("Arial", 10, "bold"),
              bg="white", fg="#B20000", anchor="w").pack(fill="x", pady=(6, 2))
 
@@ -1621,6 +1675,7 @@ def ventana_configuracion():
 # VENTANAS DE AYUDA
 
 def mostrar_manual():
+    #Abre el PDF del manual de usuario con el visor del sistema operativo.
     ruta_pdf = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                              "manual_de_usuario_sudokuV2.pdf")
     if not os.path.exists(ruta_pdf):
@@ -1630,15 +1685,18 @@ def mostrar_manual():
     subprocess.Popen(["open", ruta_pdf])
 
 def mostrar_acerca_de():
+    #Muestra un messagebox con la versión, fecha de creación y autor del juego.
     messagebox.showinfo("Acerca de",
         "SUDOKU\n\nVersión: 1.1\nFecha de Creación: Junio del 2026\n"
         "Autor: Naomy Soto")
 
 def salir_programa():
+    #Pide confirmación y destruye la ventana principal para cerrar la aplicación.
     if messagebox.askyesno("Salir", "¿Seguro que desea salir del programa?"):
         ventana.destroy()
 
 def actualizar_panel_elementos():
+    #Rellena el panel de elementos con los símbolos del modo activo y resetea la selección.
     global lista_elementos_actuales, elemento_seleccionado
     modo = configuracion.get("elementos")
     if modo == "Letras":
@@ -1661,6 +1719,7 @@ def actualizar_panel_elementos():
 # VENTANA DE JUEGO
 
 def abrir_juego():
+    #Construye y muestra la ventana de juego con tablero, reloj, panel de elementos y botones de control.
     global ventana_juego, lbl_horas, lbl_minutos, lbl_segundos
     global botones_tablero, botones_elementos, labels_elementos, btn_iniciar, btn_iniciar_lbl
     global lbl_nivel, frame_cronometro, frame_nivel_row, lbl_crono_titulo
